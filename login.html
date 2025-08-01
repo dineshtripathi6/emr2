@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Portal - Login</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --theme-primary: #667eea;
+            --theme-primary-hover: #5a6fd8;
+            --theme-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --theme-accent: #764ba2;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--theme-gradient);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .auth-container {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 350px;
+            text-align: center;
+        }
+
+        .auth-header {
+            margin-bottom: 20px;
+        }
+
+        .auth-header h1 {
+            color: #333;
+            font-size: 16px;
+            font-weight: 300;
+            margin-bottom: 6px;
+        }
+
+        .auth-header p {
+            color: #666;
+            font-size: 12px;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 4px;
+            color: #555;
+            font-weight: 500;
+            font-size: 12px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 6px 8px;
+            border: 2px solid #e1e1e1;
+            border-radius: 4px;
+            font-size: 12px;
+            font-family: inherit;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--theme-primary);
+            box-shadow: 0 0 0 2px var(--theme-primary)33;
+        }
+
+        .form-group input.error {
+            border-color: #e74c3c;
+        }
+
+        .form-group input.valid {
+            border-color: #27ae60;
+        }
+
+        .error-message {
+            color: #e74c3c;
+            font-size: 11px;
+            margin-top: 3px;
+            display: none;
+        }
+
+        .password-criteria {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 6px;
+            text-align: left;
+            display: none;
+        }
+
+        .password-criteria h4 {
+            color: #333;
+            font-size: 11px;
+            margin-bottom: 6px;
+        }
+
+        .criteria-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .criteria-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 3px;
+            font-size: 11px;
+            color: #666;
+        }
+
+        .criteria-item.valid {
+            color: #27ae60;
+        }
+
+        .criteria-item.invalid {
+            color: #e74c3c;
+        }
+
+        .criteria-icon {
+            width: 12px;
+            height: 12px;
+            margin-right: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .criteria-item.valid .criteria-icon {
+            background: #27ae60;
+            color: white;
+        }
+
+        .criteria-item.invalid .criteria-icon {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .auth-btn {
+            width: 100%;
+            padding: 6px;
+            background: var(--theme-gradient);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            margin-top: 6px;
+        }
+
+        .auth-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px var(--theme-primary)66;
+        }
+
+        .auth-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .auth-switch {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #e1e1e1;
+        }
+
+        .auth-switch p {
+            font-size: 11px;
+            margin-bottom: 4px;
+        }
+
+        .auth-switch a {
+            color: var(--theme-primary);
+            text-decoration: none;
+            font-size: 11px;
+        }
+
+        .auth-switch a:hover {
+            text-decoration: underline;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 6px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            display: none;
+            font-size: 11px;
+        }
+
+        /* Remember Me Checkbox Styles */
+        .remember-me {
+            display: flex;
+            align-items: center;
+            margin: 6px 0;
+            font-size: 11px;
+        }
+
+        .remember-me input[type="checkbox"] {
+            width: auto;
+            margin-right: 6px;
+            transform: scale(0.9);
+        }
+
+        .remember-me label {
+            color: #333;
+            cursor: pointer;
+            user-select: none;
+            font-size: 11px;
+        }
+
+        /* Password Toggle Styles */
+        .password-field-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #666;
+            font-size: 16px;
+            padding: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            border-radius: 3px;
+            transition: color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .password-toggle:hover {
+            color: var(--theme-primary);
+            background-color: var(--theme-primary)11;
+        }
+
+        .password-field-container input[type="password"],
+        .password-field-container input[type="text"] {
+            padding-right: 35px !important;
+        }
+
+        @media (max-width: 480px) {
+            .auth-container {
+                padding: 20px 15px;
+                margin: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <!-- Success Message -->
+        <div class="success-message" id="successMessage">
+            Registration successful! You can now login with your credentials.
+        </div>
+
+        <!-- Login Form -->
+        <div id="loginForm">
+            <div class="auth-header">
+                <h1>Login</h1>
+                <p>Welcome to Personal Health Records</p>            </div>
+            
+            <form id="loginFormElement">
+                <div class="form-group">
+                    <label for="loginUsername">Username</label>
+                    <input type="text" id="loginUsername" name="username" placeholder="Enter your username" required>
+                    <div class="error-message" id="loginUsernameError">Please enter your username</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <div class="password-field-container">
+                        <input type="password" id="loginPassword" name="password" placeholder="Enter your password" required>
+                        <button type="button" class="password-toggle" onclick="togglePassword('loginPassword')" title="Show/Hide Password">
+                            👁️
+                        </button>
+                    </div>
+                    <div class="error-message" id="loginPasswordError">Please enter your password</div>
+                </div>
+                
+                <div class="remember-me">
+                    <input type="checkbox" id="rememberMe" name="rememberMe">
+                    <label for="rememberMe">Remember me</label>
+                </div>
+                
+                <button type="submit" class="auth-btn">Login</button>
+            </form>
+            
+            <div class="auth-switch">
+                <p>Don't have an account? <a href="#" onclick="showSignup()">Sign up here</a></p>
+                <p><a href="#" onclick="showForgotPassword()">Forgot Password?</a></p>
+            </div>
+        </div>
+
+        <!-- Signup Form -->
+        <div id="signupForm" style="display: none;">
+            <div class="auth-header">
+                <h1>Sign Up</h1>
+                <p>Create your Patient Portal account</p>
+            </div>
+            
+            <form id="signupFormElement">
+                <div class="form-group">
+                    <label for="signupUsername">Username</label>
+                    <input type="text" id="signupUsername" name="username" placeholder="Choose a username" required>
+                    <div class="error-message" id="signupUsernameError">Username must be at least 3 characters</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="signupEmail">Email</label>
+                    <input type="email" id="signupEmail" name="email" placeholder="Enter your email" required>
+                    <div class="error-message" id="signupEmailError">Please enter a valid email</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="signupPassword">Password</label>
+                    <div class="password-field-container">
+                        <input type="password" id="signupPassword" name="password" placeholder="Create a password" required>
+                        <button type="button" class="password-toggle" onclick="togglePassword('signupPassword')" title="Show/Hide Password">
+                            👁️
+                        </button>
+                    </div>
+                    <div class="error-message" id="signupPasswordError">Password does not meet requirements</div>
+                    
+                    <!-- Password Criteria - Only shown on signup -->
+                    <div class="password-criteria" id="passwordCriteria">
+                        <h4>Password Requirements:</h4>
+                        <ul class="criteria-list">
+                            <li class="criteria-item invalid" id="lengthCriteria">
+                                <span class="criteria-icon">✗</span>
+                                At least 8 characters long
+                            </li>
+                            <li class="criteria-item invalid" id="uppercaseCriteria">
+                                <span class="criteria-icon">✗</span>
+                                At least one uppercase letter
+                            </li>
+                            <li class="criteria-item invalid" id="lowercaseCriteria">
+                                <span class="criteria-icon">✗</span>
+                                At least one lowercase letter
+                            </li>
+                            <li class="criteria-item invalid" id="numberCriteria">
+                                <span class="criteria-icon">✗</span>
+                                At least one number
+                            </li>
+                            <li class="criteria-item invalid" id="specialCriteria">
+                                <span class="criteria-icon">✗</span>
+                                At least one special character (!@#$%^&*)
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm Password</label>
+                    <div class="password-field-container">
+                        <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Confirm your password" required>
+                        <button type="button" class="password-toggle" onclick="togglePassword('confirmPassword')" title="Show/Hide Password">
+                            👁️
+                        </button>
+                    </div>
+                    <div class="error-message" id="confirmPasswordError">Passwords do not match</div>
+                </div>
+                
+                <button type="submit" class="auth-btn" id="signupBtn" disabled>Sign Up</button>
+            </form>
+            
+            <div class="auth-switch">
+                <p>Already have an account? <a href="#" onclick="showLogin()">Login here</a></p>
+            </div>
+        </div>
+
+        <!-- Forgot Password Form -->
+        <div id="forgotPasswordForm" style="display: none;">
+            <div class="auth-header">
+                <h1>Reset Password</h1>
+                <p>Enter your email to reset your password</p>
+            </div>
+            
+            <form id="forgotPasswordFormElement">
+                <div class="form-group">
+                    <label for="resetEmail">Email Address</label>
+                    <input type="email" id="resetEmail" name="email" placeholder="Enter your registered email" required>
+                    <div class="error-message" id="resetEmailError">Please enter a valid email address</div>
+                </div>
+                
+                <button type="submit" class="auth-btn">Send Reset Link</button>
+            </form>
+            
+            <div class="auth-switch">
+                <p>Remember your password? <a href="#" onclick="showLogin()">Back to Login</a></p>
+            </div>
+        </div>
+
+        <!-- Reset Password Form -->
+        <div id="resetPasswordForm" style="display: none;">
+            <div class="auth-header">
+                <h1>Create New Password</h1>
+                <p>Enter your new password</p>
+            </div>
+            
+            <form id="resetPasswordFormElement">
+                <div class="form-group">
+                    <label for="newResetPassword">New Password</label>
+                    <div class="password-field-container">
+                        <input type="password" id="newResetPassword" name="password" placeholder="Enter new password" required>
+                        <button type="button" class="password-toggle" onclick="togglePassword('newResetPassword')" title="Show/Hide Password">
+                            👁️
+                        </button>
+                    </div>
+                    <div class="error-message" id="newResetPasswordError">Password does not meet requirements</div>
+                    
+                    <!-- Password Criteria for Reset -->
+                    <div class="password-criteria" id="resetPasswordCriteria" style="display: none;">
+                        <h4>Password Requirements:</h4>
+                        <ul class="criteria-list">
+                            <li class="criteria-item invalid" id="resetLengthCriteria">
+                                <span class="criteria-icon">✗</span>
+                                At least 8 characters long
+                            </li>
+                            <li class="criteria-item invalid" id="resetUppercaseCriteria">
+                                <span class="criteria-icon">✗</span>
+                                At least one uppercase letter
+                            </li>
+                            <li class="criteria-item invalid" id="resetLowercaseCriteria">
+                                <span class="criteria-icon">✗</span>
+                                At least one lowercase letter
+                            </li>
+                            <li class="criteria-item invalid" id="resetNumberCriteria">
+                                <span class="criteria-icon">✗</span>
+                                At least one number
+                            </li>
+                            <li class="criteria-item invalid" id="resetSpecialCriteria">
+                                <span class="criteria-icon">✗</span>
+                                At least one special character (!@#$%^&*)
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="confirmResetPassword">Confirm New Password</label>
+                    <div class="password-field-container">
+                        <input type="password" id="confirmResetPassword" name="confirmPassword" placeholder="Confirm new password" required>
+                        <button type="button" class="password-toggle" onclick="togglePassword('confirmResetPassword')" title="Show/Hide Password">
+                            👁️
+                        </button>
+                    </div>
+                    <div class="error-message" id="confirmResetPasswordError">Passwords do not match</div>
+                </div>
+                
+                <button type="submit" class="auth-btn" id="resetPasswordBtn" disabled>Update Password</button>
+            </form>
+            
+            <div class="auth-switch">
+                <p><a href="#" onclick="showLogin()">Back to Login</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Show/Hide forms
+        function showLogin() {
+            document.getElementById('loginForm').style.display = 'block';
+            document.getElementById('signupForm').style.display = 'none';
+            document.getElementById('forgotPasswordForm').style.display = 'none';
+            document.getElementById('resetPasswordForm').style.display = 'none';
+            document.getElementById('successMessage').style.display = 'none';
+        }
+
+        function showSignup() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('signupForm').style.display = 'block';
+            document.getElementById('forgotPasswordForm').style.display = 'none';
+            document.getElementById('resetPasswordForm').style.display = 'none';
+            document.getElementById('successMessage').style.display = 'none';
+            // Show password criteria when switching to signup
+            document.getElementById('passwordCriteria').style.display = 'block';
+        }
+
+        function showForgotPassword() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('signupForm').style.display = 'none';
+            document.getElementById('forgotPasswordForm').style.display = 'block';
+            document.getElementById('resetPasswordForm').style.display = 'none';
+            document.getElementById('successMessage').style.display = 'none';
+        }
+
+        function showResetPassword() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('signupForm').style.display = 'none';
+            document.getElementById('forgotPasswordForm').style.display = 'none';
+            document.getElementById('resetPasswordForm').style.display = 'block';
+            document.getElementById('successMessage').style.display = 'none';
+            // Show password criteria when switching to reset password
+            document.getElementById('resetPasswordCriteria').style.display = 'block';
+        }
+
+        // Password validation functions
+        function validatePassword(password) {
+            const criteria = {
+                length: password.length >= 8,
+                uppercase: /[A-Z]/.test(password),
+                lowercase: /[a-z]/.test(password),
+                number: /\d/.test(password),
+                special: /[!@#$%^&*]/.test(password)
+            };
+            
+            // Update visual criteria
+            updateCriteria('lengthCriteria', criteria.length);
+            updateCriteria('uppercaseCriteria', criteria.uppercase);
+            updateCriteria('lowercaseCriteria', criteria.lowercase);
+            updateCriteria('numberCriteria', criteria.number);
+            updateCriteria('specialCriteria', criteria.special);
+            
+            return Object.values(criteria).every(Boolean);
+        }
+
+        function updateCriteria(elementId, isValid) {
+            const element = document.getElementById(elementId);
+            const icon = element.querySelector('.criteria-icon');
+            
+            if (isValid) {
+                element.classList.remove('invalid');
+                element.classList.add('valid');
+                icon.textContent = '✓';
+            } else {
+                element.classList.remove('valid');
+                element.classList.add('invalid');
+                icon.textContent = '✗';
+            }
+        }
+
+        // Signup form validation
+        const signupUsername = document.getElementById('signupUsername');
+        const signupEmail = document.getElementById('signupEmail');
+        const signupPassword = document.getElementById('signupPassword');
+        const confirmPassword = document.getElementById('confirmPassword');
+        const signupBtn = document.getElementById('signupBtn');
+
+        function updateSignupButton() {
+            const isUsernameValid = signupUsername.value.length >= 3;
+            const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(signupEmail.value);
+            const isPasswordValid = validatePassword(signupPassword.value);
+            const isConfirmValid = signupPassword.value === confirmPassword.value && confirmPassword.value !== '';
+            
+            const allValid = isUsernameValid && isEmailValid && isPasswordValid && isConfirmValid;
+            signupBtn.disabled = !allValid;
+        }
+
+        // Real-time validation
+        signupUsername.addEventListener('input', function() {
+            const isValid = this.value.length >= 3;
+            const error = document.getElementById('signupUsernameError');
+            
+            if (this.value === '') {
+                this.classList.remove('error', 'valid');
+                error.style.display = 'none';
+            } else if (isValid) {
+                this.classList.add('valid');
+                this.classList.remove('error');
+                error.style.display = 'none';
+            } else {
+                this.classList.add('error');
+                this.classList.remove('valid');
+                error.style.display = 'block';
+            }
+            updateSignupButton();
+        });
+
+        signupEmail.addEventListener('input', function() {
+            const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.value);
+            const error = document.getElementById('signupEmailError');
+            
+            if (this.value === '') {
+                this.classList.remove('error', 'valid');
+                error.style.display = 'none';
+            } else if (isValid) {
+                this.classList.add('valid');
+                this.classList.remove('error');
+                error.style.display = 'none';
+            } else {
+                this.classList.add('error');
+                this.classList.remove('valid');
+                error.style.display = 'block';
+            }
+            updateSignupButton();
+        });
+
+        signupPassword.addEventListener('input', function() {
+            const isValid = validatePassword(this.value);
+            const error = document.getElementById('signupPasswordError');
+            
+            if (this.value === '') {
+                this.classList.remove('error', 'valid');
+                error.style.display = 'none';
+            } else if (isValid) {
+                this.classList.add('valid');
+                this.classList.remove('error');
+                error.style.display = 'none';
+            } else {
+                this.classList.add('error');
+                this.classList.remove('valid');
+                error.style.display = 'block';
+            }
+            updateSignupButton();
+        });
+
+        confirmPassword.addEventListener('input', function() {
+            const isValid = this.value === signupPassword.value && this.value !== '';
+            const error = document.getElementById('confirmPasswordError');
+            
+            if (this.value === '') {
+                this.classList.remove('error', 'valid');
+                error.style.display = 'none';
+            } else if (isValid) {
+                this.classList.add('valid');
+                this.classList.remove('error');
+                error.style.display = 'none';
+            } else {
+                this.classList.add('error');
+                this.classList.remove('valid');
+                error.style.display = 'block';
+            }
+            updateSignupButton();
+        });
+
+        // Load saved credentials on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSavedCredentials();
+        });
+
+        // Function to load saved credentials
+        function loadSavedCredentials() {
+            const savedCredentials = localStorage.getItem('rememberedCredentials');
+            if (savedCredentials) {
+                const credentials = JSON.parse(savedCredentials);
+                document.getElementById('loginUsername').value = credentials.username;
+                document.getElementById('loginPassword').value = credentials.password;
+                document.getElementById('rememberMe').checked = true;
+            }
+        }
+
+        // Function to save credentials
+        function saveCredentials(username, password) {
+            const credentials = {
+                username: username,
+                password: password
+            };
+            localStorage.setItem('rememberedCredentials', JSON.stringify(credentials));
+        }
+
+        // Function to clear saved credentials
+        function clearSavedCredentials() {
+            localStorage.removeItem('rememberedCredentials');
+        }
+
+        // Form submissions
+        document.getElementById('loginFormElement').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            const rememberMe = document.getElementById('rememberMe').checked;
+            
+            // Simple validation - just check if fields are filled
+            if (username && password) {
+                // Store the logged-in username for the session
+                sessionStorage.setItem('loggedInUser', username);
+                
+                // Handle remember me functionality
+                if (rememberMe) {
+                    saveCredentials(username, password);
+                } else {
+                    clearSavedCredentials();
+                }
+                
+                // Redirect to home page
+                window.location.href = 'home.html';
+            } else {
+                alert('Please enter both username and password');
+            }
+        });
+
+        // Handle remember me checkbox changes
+        document.getElementById('rememberMe').addEventListener('change', function() {
+            if (!this.checked) {
+                // If unchecked, clear saved credentials immediately
+                clearSavedCredentials();
+            }
+        });
+
+        // Function to handle logout and clear remembered credentials if needed
+        function handleLogout() {
+            const rememberMe = localStorage.getItem('rememberedCredentials');
+            if (!rememberMe) {
+                // If remember me was not used, clear any session data
+                sessionStorage.clear();
+            }
+            window.location.href = 'login.html';
+        }
+
+        // Initialize - show password criteria when focusing on signup password
+        signupPassword.addEventListener('focus', function() {
+            document.getElementById('passwordCriteria').style.display = 'block';
+        });
+
+        // Apply saved theme on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedTheme = localStorage.getItem('appTheme') || 'default';
+            applyLoginTheme(savedTheme);
+        });
+
+        // Apply theme to login page
+        function applyLoginTheme(theme) {
+            const themes = {
+                default: {
+                    gradient: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                    primary: '#667eea',
+                    primaryHover: '#5a6fd8',
+                    accent: '#764ba2'
+                },
+                green: {
+                    gradient: 'linear-gradient(135deg, #11998e 0%, #38ef7d 100%)',
+                    primary: '#11998e',
+                    primaryHover: '#0d7377',
+                    accent: '#38ef7d'
+                },
+                orange: {
+                    gradient: 'linear-gradient(135deg, #ff9068 0%, #fd746c 100%)',
+                    primary: '#ff9068',
+                    primaryHover: '#ff7849',
+                    accent: '#fd746c'
+                },
+                purple: {
+                    gradient: 'linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)',
+                    primary: '#a8edea',
+                    primaryHover: '#8ee5df',
+                    accent: '#fed6e3'
+                },
+                dark: {
+                    gradient: 'linear-gradient(135deg, #2c3e50 0%, #34495e 100%)',
+                    primary: '#2c3e50',
+                    primaryHover: '#1e2832',
+                    accent: '#34495e'
+                },
+                ocean: {
+                    gradient: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
+                    primary: '#4facfe',
+                    primaryHover: '#2196f3',
+                    accent: '#00f2fe'
+                }
+            };
+
+            if (themes[theme]) {
+                const currentTheme = themes[theme];
+                
+                // Update CSS variables
+                document.documentElement.style.setProperty('--theme-primary', currentTheme.primary);
+                document.documentElement.style.setProperty('--theme-primary-hover', currentTheme.primaryHover);
+                document.documentElement.style.setProperty('--theme-gradient', currentTheme.gradient);
+                document.documentElement.style.setProperty('--theme-accent', currentTheme.accent);
+            }
+        }
+
+        // Toggle password visibility
+        function togglePassword(inputId) {
+            const passwordInput = document.getElementById(inputId);
+            const toggleButton = passwordInput.nextElementSibling;
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleButton.innerHTML = '🙈';
+                toggleButton.title = 'Hide Password';
+            } else {
+                passwordInput.type = 'password';
+                toggleButton.innerHTML = '👁️';
+                toggleButton.title = 'Show Password';
+            }
+        }
+    </script>
+</body>
+</html> 
